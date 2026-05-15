@@ -1,0 +1,46 @@
+Windows - PowerShell encodé suspect:
+        process where event.type == "start" and process.name == "powershell.exe" 
+        and (process.args : "-EncodedCommand" or
+        process.args : "-enc" or process.args : "-ec" or process.args : "bypass'"or process.args : "hidden")
+
+
+Potential DCSync Attack - AD Replication by Non-DC Account:
+        event.code:"4662" and 
+        winlog.event_data.AccessMask:"0x100" and
+        winlog.event_data.Properties:*1131f6ad-9c07-11d1-f79f-00c04fc2dcd2*
+
+
+AD - Fichier exécutable déposé dans répertoire suspect:    
+        file where host.os.type == "windows" 
+        and event.type == "creation" 
+        and file.extension in ("exe", "dll", "bat", "ps1", "vbs", "hta") 
+        and file.path like ("C:\\Windows\\Temp\\*", "C:\\Users\\Public\\*", "C:\\ProgramData\\*", "C:\\temp\\*")
+
+
+Possible Brute Force SMB Login détecté:
+        event.code:"4625" and winlog.channel:"Security" and winlog.event_data.LogonType : "3"
+
+
+AD - Compte utilisateur verrouillé:
+        event.code:"4740" and winlog.channel : "Security" 
+
+
+AD - Process Injection suspect:
+        process
+        where host.os.type == "windows"
+        and event.type == "start"
+        and process.parent.name in ("lsass.exe", "winlogon.exe", "svchost.exe")
+        and process.name in ("cmd.exe", "powershell.exe", "rundll32.exe", "regsvr32.exe")
+        and not process.command_line like "*legitimate*"
+
+
+Nmap SCAN Detected:(depuis suricata alerts)
+    data_stream.dataset : "suricata.eve" and suricata.eve.alert.signature : "ET SCAN Possible Nmap User-Agent Observed" 
+
+
+SMB Authentication Brute Force Detection:(depuis suricata alerts)
+    data_stream.dataset : "suricata.eve" and suricata.eve.alert.signature: "Brute Force SMB Authentication"
+
+SSH Brute Force Attack:(depuis suricata alerts)
+    data_stream.dataset : "suricata.eve" and suricata.eve.alert.signature : "Brute Force SSH Authentication "  
+
